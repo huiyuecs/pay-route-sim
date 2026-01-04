@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'payroutesim'
+    environment: 'production'
+
+rule_files:
+  # - "alert_rules.yml"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Gateway service (FastAPI)
+  - job_name: 'gateway'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['gateway-service:8000']
+        labels:
+          service: 'gateway'
+          component: 'api-gateway'
+
+  # Processor service (Spring Boot)
+  - job_name: 'processor'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['payroutesim-processor-service:8080']
+        labels:
+          service: 'processor'
+          component: 'routing-engine'
+    scrape_interval: 10s
+    scrape_timeout: 5s
+
+  # Kafka Exporter (optional - if using kafka-exporter)
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+        labels:
+          service: 'kafka'
+          component: 'messaging'
+
